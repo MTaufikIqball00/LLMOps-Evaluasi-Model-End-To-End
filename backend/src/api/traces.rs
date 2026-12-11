@@ -115,6 +115,17 @@ pub async fn persist_trace_with_cost(
     );
     let trace_id = format!("tr-{}", chrono::Utc::now().format("%Y%m%d%H%M%S"));
 
+    if payload.prompt_tokens < 0 || payload.completion_tokens < 0 {
+        return Err(AppError::BadRequest(
+            "Token counts must be non-negative".to_string(),
+        ));
+    }
+    if !payload.latency_ms.is_finite() || payload.latency_ms < 0.0 {
+        return Err(AppError::BadRequest(
+            "Latency must be a finite non-negative number".to_string(),
+        ));
+    }
+
     let total_tokens = payload.prompt_tokens + payload.completion_tokens;
 
     let (prompt_rate, comp_rate) = resolve_pricing_rates(state, &payload.model_name).await;
