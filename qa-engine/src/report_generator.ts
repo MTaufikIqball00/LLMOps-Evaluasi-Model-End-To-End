@@ -152,7 +152,7 @@ Vulnerability scanning and threat probing executed across all middleware and API
 | Security Vector | Target Tested | Result | Evidence & Notes |
 | :--- | :--- | :--- | :--- |
 | **SQL Injection (SQLi)** | Search filter queries (\`' OR 1=1 --\`) | **SECURE** | Parameterized SQLx queries; zero injection paths. |
-| **CORS Policy Enforcement** | \`FRONTEND_ORIGIN\` comma-list & wildcards | **SECURE** | Explicit origin verification (supports \`*.vercel.app\`). |
+| **CORS Policy Enforcement** | \`FRONTEND_ORIGIN\` exact localhost, comma-list & wildcards | **SECURE** | Strict origin matching prevents localhost prefix spoofing (\`localhost:3210.evil.com\`) and supports \`*.vercel.app\`. |
 | **Credential Scrubbing (Modern & Standard)** | \`sk-proj-...\`, \`sk-ant-...\`, GitHub/Slack/HF/AWS, metadata, error_message | **${secResolved ? 'SECURE' : 'VULNERABLE'}** | Verified by \`security_audit_test.rs\` (all patterns redacted before DB write). |
 | **Admin API Key & Rate Limit Guards** | \`ADMIN_API_KEY\` Bearer / \`X-API-Key\` + RPM limiter + timeout | **SECURE** | Unauthenticated writes rejected \`401\` when \`ADMIN_API_KEY\` is set. |
 | **Data Leakage in Responses** | Error responses and stack traces | **SECURE** | Standardized JSON error envelopes without stack/credential leakage. |
