@@ -243,7 +243,7 @@ $$ \text{Hallucination Index} = 1.0 - \left( 0.40 \cdot \text{Faithfulness} + 0.
 - **Automated Secret Scrubbing**: Engine regex di [`src/observability/mod.rs`](backend/src/observability/mod.rs) mendeteksi dan menyensor token modern ber-hyphen OpenAI (`sk-proj-...`), Anthropic (`sk-ant-...`), GitHub (`ghp_...` / `github_pat_...`), Slack (`xoxb-...`), Hugging Face (`hf_...`), AWS (`AKIA...`), header `Bearer ...`, serta inline password/api_key di seluruh payload (`prompt`, `completion`, `error_message`, dan `metadata`) menjadi `[REDACTED_SECRET]`.
 - **Optional Admin API Key Guard, Rate Limiting & Timeouts**: Mutasi (`POST`/`PATCH`/`PUT`/`DELETE`) dapat dilindungi via `ADMIN_API_KEY` (`X-API-Key` atau `Authorization: Bearer`), dibatasi per-menit via `RATE_LIMIT_RPM`, dan dilindungi oleh global `TimeoutLayer` (`REQUEST_TIMEOUT_SECS`).
 - **Parameterized Queries & SQLite WAL/FK**: Seluruh query dinamis memanggil `adapt_sql` dan binding aman untuk mencegah SQL injection di SQLite maupun PostgreSQL; setiap koneksi SQLite otomatis mengaktifkan `PRAGMA foreign_keys = ON;` dan `PRAGMA journal_mode = WAL;`.
-- **Dynamic CORS Protection**: Mendukung daftar domain dipisah koma melalui `FRONTEND_ORIGIN` termasuk wildcard subdomain `https://*.vercel.app`.
+- **Strict Dynamic CORS & Input Validation**: Mendukung daftar domain dipisah koma melalui `FRONTEND_ORIGIN` (termasuk wildcard subdomain `https://*.vercel.app`) dengan pencocokan host localhost persis (mencegah prefix spoofing) serta validasi ketat untuk nilai token, latensi, operator alert, dan model gateway.
 - **Graceful Shutdown**: Menangkap sinyal OS `SIGINT` / `SIGTERM` / `Ctrl+C` untuk menyelesaikan transaksi database dan menghentikan worker secara bersih.
 
 ---
