@@ -953,3 +953,52 @@ async fn test_costs_token_comparison_endpoint() {
 
     let _ = std::fs::remove_dir_all(&tmp_root);
 }
+
+#[tokio::test]
+async fn test_input_validation_guards_on_traces_alerts_and_gateway() {
+    let app = TestApp::spawn().await;
+    let client = reqwest::Client::new();
+
+    // Negative prompt_tokens must be rejected with 400 Bad Request
+    let bad_trace = client
+        .post(format!("{}/api/v1/traces", app.base_url))
+        .json(&json!({
+            "span_name": "invalid_trace_test",
+            "model_name": "gpt-4o",
+            "provider": "OpenAI",
+            "status_code": 200,
+            "latency_ms": 100.0,
+            "prompt_tokens": -10,
+            "completion_tokens": 50
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(bad_trace.status(), StatusCode::BAD_REQUEST);
+
+    // Invalid alert operator must be rejected with 400 Bad Request
+    let bad_alert = client
+        .post(format!("{}/api/v1/alerts/rules", app.base_url))
+        .json(&json!({
+            "name": "Invalid Operator Rule",
+            "metric_type": "hallucination_score",
+            "operator": "invalid_op",
+            "threshold": 0.35
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(bad_alert.status(), StatusCode::BAD_REQUEST);
+
+    // Empty gateway model name must be rejected with 400 Bad Request
+    let bad_gateway = client
+        .post(format!("{}/api/v1/gateway/chat/completions", app.base_url))
+        .json(&json!({
+            "model": "   ",
+            "messages": [{"role": "user", "content": "Hello"}]
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(bad_gateway.status(), StatusCode::BAD_REQUEST);
+}
