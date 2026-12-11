@@ -12,6 +12,9 @@ use std::time::Instant;
 use uuid::Uuid;
 
 fn estimate_tokens(text: &str) -> i64 {
+    if text.trim().is_empty() {
+        return 0;
+    }
     ((text.len() as f64 / 4.0).ceil() as i64).max(1)
 }
 
@@ -19,6 +22,11 @@ pub async fn chat_completions(
     State(state): State<Arc<AppState>>,
     Json(payload): Json<GatewayChatRequest>,
 ) -> Result<Json<GatewayChatResponse>, AppError> {
+    if payload.model.trim().is_empty() {
+        return Err(AppError::BadRequest(
+            "Gateway request requires a non-empty model name".to_string(),
+        ));
+    }
     if payload.messages.is_empty() {
         return Err(AppError::BadRequest(
             "Gateway request requires at least one message".to_string(),
