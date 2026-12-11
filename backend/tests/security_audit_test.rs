@@ -217,10 +217,13 @@ async fn test_cors_policy_enforcement() {
         "https://llmops-preview-app.vercel.app"
     );
 
-    // 3. Disallowed Origin & Subdomain Spoof
+    // 3. Disallowed Origin & Subdomain/Prefix Spoof
     for bad_origin in [
         "http://attacker.evil.com",
         "https://vercel.app.attacker.com",
+        "http://localhost:3210.evil.com",
+        "http://127.0.0.1:3210.attacker.com",
+        "http://localhost:3000.evil.com",
     ] {
         let res_blocked = client
             .get(format!("{}/api/v1/health", app.base_url))
