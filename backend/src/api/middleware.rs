@@ -42,6 +42,13 @@ fn origin_matches_pattern(origin: &str, pattern: &str) -> bool {
     false
 }
 
+fn is_allowed_local_origin(origin: &str) -> bool {
+    matches!(
+        origin,
+        "http://localhost:3210" | "http://127.0.0.1:3210" | "http://localhost:3000"
+    )
+}
+
 pub fn build_cors_layer(frontend_origin: &str) -> CorsLayer {
     let patterns: Vec<String> = frontend_origin
         .split(',')
@@ -52,10 +59,7 @@ pub fn build_cors_layer(frontend_origin: &str) -> CorsLayer {
     CorsLayer::new()
         .allow_origin(AllowOrigin::predicate(move |origin: &HeaderValue, _| {
             let s = origin.to_str().unwrap_or("");
-            if s.starts_with("http://localhost:3210")
-                || s.starts_with("http://127.0.0.1:3210")
-                || s.starts_with("http://localhost:3000")
-            {
+            if is_allowed_local_origin(s) {
                 return true;
             }
             patterns.iter().any(|p| origin_matches_pattern(s, p))
