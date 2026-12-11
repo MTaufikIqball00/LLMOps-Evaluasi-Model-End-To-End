@@ -58,7 +58,7 @@ export const DEFAULT_QA_LATEST = {
       status: "PASS",
       duration_ms: 14480,
       assertion: "cargo test exit code 0",
-      evidence: "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.81s",
+      evidence: "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.95s",
     },
     {
       id: "RUST-database_integrity_test",
