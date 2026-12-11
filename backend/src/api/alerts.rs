@@ -37,6 +37,12 @@ pub async fn create_alert_rule(
         )));
     }
 
+    if !payload.threshold.is_finite() {
+        return Err(AppError::BadRequest(
+            "Threshold must be a finite number".to_string(),
+        ));
+    }
+
     let id = format!(
         "rule-{}",
         Uuid::new_v4()
@@ -46,6 +52,13 @@ pub async fn create_alert_rule(
             .collect::<String>()
     );
     let operator = payload.operator.unwrap_or_else(|| "gt".to_string());
+    let valid_ops = ["gt", "gte", "lt", "lte", ">", ">=", "<", "<="];
+    if !valid_ops.contains(&operator.as_str()) {
+        return Err(AppError::BadRequest(format!(
+            "Invalid operator '{}'. Must be one of: {:?}",
+            operator, valid_ops
+        )));
+    }
     let severity = payload.severity.unwrap_or_else(|| "High".to_string());
     let channel_type = payload
         .channel_type
