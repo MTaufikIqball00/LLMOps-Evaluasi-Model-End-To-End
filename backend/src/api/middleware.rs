@@ -168,3 +168,36 @@ pub async fn rate_limit_middleware(
 
     Ok(next.run(req).await)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_local_origin_strict_matching() {
+        assert!(is_allowed_local_origin("http://localhost:3210"));
+        assert!(is_allowed_local_origin("http://127.0.0.1:3210"));
+        assert!(is_allowed_local_origin("http://localhost:3000"));
+        assert!(!is_allowed_local_origin("http://localhost:3210.evil.com"));
+        assert!(!is_allowed_local_origin(
+            "http://127.0.0.1:3210.attacker.tld"
+        ));
+        assert!(!is_allowed_local_origin("http://localhost:3000/callback"));
+    }
+
+    #[test]
+    fn test_wildcard_origin_pattern_matching() {
+        assert!(origin_matches_pattern(
+            "https://app.vercel.app",
+            "https://*.vercel.app"
+        ));
+        assert!(!origin_matches_pattern(
+            "https://vercel.app.evil.com",
+            "https://*.vercel.app"
+        ));
+        assert!(!origin_matches_pattern(
+            "https://app.vercel.app/path",
+            "https://*.vercel.app"
+        ));
+    }
+}
